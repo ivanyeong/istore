@@ -1,0 +1,2 @@
+# istore
+simple inventory databse
