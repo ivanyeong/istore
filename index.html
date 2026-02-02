@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InventoryPro | Professional Inventory Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            --light-color: #f8fafc;
+            --dark-color: #0f172a;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --border-radius: 8px;
+            --box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --box-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.2s ease;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 72px;
+            --header-height: 64px;
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            --line-height: 1.5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: var(--line-height);
+            color: var(--gray-800);
+            background-color: #f9fafb;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            transition: var(--transition);
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15);
+            overflow-y: auto;
+        }
+        
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+        
+        .sidebar-header {
+            padding: 20px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: var(--font-size-xl);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .sidebar-brand-icon {
+            font-size: 1.75rem;
+        }
+        
+        .sidebar-brand-text {
+            white-space: nowrap;
+            transition: opacity 0.2s;
+        }
+        
+        .sidebar.collapsed .sidebar-brand-text {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+        
+        .sidebar-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .sidebar-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar-nav {
+            padding: 16px 0;
+            list-style: none;
+        }
+        
+        .nav-item {
+            padding: 0 16px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .nav-link.active {
+            background: rgba(37, 99, 235, 0.3);
+            color: white;
+            position: relative;
+        }
+        
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--primary-color);
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .nav-icon {
+            font-size: 1.125rem;
+            min-width: 24px;
+            text-align: center;
+        }
+        
+        .nav-text {
+            transition: opacity 0.2s;
+        }
+        
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+        
+        .nav-badge {
+            margin-left: auto;
+            background: #ef4444;
+            color: white;
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            min-width: 22px;
+            height: 22px;
+            display: none; /* HIDDEN BY DEFAULT - only shown when needed */
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .sidebar.collapsed .nav-badge {
+            position: absolute;
+            right: 12px;
+            opacity: 1;
+        }
+        
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+            font-size: var(--font-size-xs);
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Main Content Styles */
+        .main-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.2s ease;
+            padding-top: var(--header-height);
+        }
+        
+        .main-content.sidebar-collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+        
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: var(--header-height);
+            background: white;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 900;
+            transition: left 0.2s ease;
+        }
+        
+        .header.sidebar-collapsed {
+            left: var(--sidebar-collapsed-width);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .header-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-input {
+            padding: 8px 60px 8px 16px; /* Increased right padding for clear button and icon */
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: var(--font-size-sm);
+            width: 280px;
+            transition: var(--transition);
+            height: 38px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .search-clear {
+            position: absolute;
+            right: 36px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            cursor: pointer;
+            font-size: 1.125rem;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: var(--transition);
+            padding: 0;
+        }
+        
+        .search-clear:hover {
+            color: var(--gray-700);
+            background: var(--gray-200);
+        }
+        
+        .search-clear:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+            font-size: var(--font-size-sm);
+            pointer-events: none;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #0da271;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        
+        .btn-secondary {
+            background-color: var(--gray-200);
+            color: var(--gray-700);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--gray-300);
+        }
+        
+        /* Page Content */
+        .page-content {
+            padding: 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .page-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        
+        /* View Buttons */
+        .view-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .view-btn {
+            padding: 6px 14px;
+            font-size: var(--font-size-sm);
+            background: white;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-700);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .view-btn:hover {
+            background: var(--gray-100);
+            border-color: var(--gray-400);
+        }
+        
+        .view-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* Card Grid */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .item-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border: 1px solid var(--gray-200);
+        }
+        
+        .item-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow-lg);
+            border-color: var(--gray-300);
+        }
+        
+        .item-image-container {
+            height: 140px;
+            width: 100%;
+            background-color: var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .item-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .low-stock-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--danger-color);
+            color: white;
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .item-details {
+            padding: 16px;
+        }
+        
+        .item-name {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--gray-900);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .item-description {
+            font-size: var(--font-size-sm);
+            color: var(--gray-600);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+        
+        .item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: var(--font-size-sm);
+        }
+        
+        .item-location {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .quantity-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        .quantity-display {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--gray-900);
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .quantity-display.low-stock {
+            color: var(--danger-color);
+        }
+        
+        .quantity-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: var(--font-size-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+        
+        .quantity-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .item-action-btn {
+            flex: 1;
+            padding: 6px 12px;
+            font-size: var(--font-size-sm);
+            border-radius: 6px;
+        }
+        
+        /* Table Styles - COMPLETELY RESTRUCTURED */
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--font-size-sm);
+            min-width: 900px;
+        }
+        
+        thead {
+            background-color: var(--gray-50);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-700);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: var(--font-size-xs);
+            white-space: nowrap;
+            border-bottom: 2px solid var(--gray-200);
+        }
+        
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--gray-200);
+            vertical-align: top;
+            color: var(--gray-800);
+            line-height: 1.4;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover {
+            background-color: var(--gray-50);
+        }
+        
+        .table-image-cell {
+            width: 70px;
+            text-align: center;
+            padding: 8px 12px;
+            vertical-align: middle;
+        }
+        
+        .table-image {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            background: var(--gray-100);
+            padding: 4px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .table-name {
+            font-weight: 600;
+            color: var(--gray-900);
+            font-size: var(--font-size-base);
+            margin-bottom: 4px;
+            display: block;
+            line-height: 1.3;
+        }
+        
+        .table-description {
+            font-size: var(--font-size-xs);
+            color: var(--gray-600);
+            display: block;
+            line-height: 1.4;
+            min-height: 1.4em;
+        }
+        
+        .table-location {
+            font-size: var(--font-size-sm);
+            color: var(--gray-700);
+            background: var(--gray-100);
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+        
+        .quantity-btn-sm {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: var(--font-size-xs);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .quantity-btn-sm:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+        
+        .quantity-btn-sm:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .quantity-display-sm {
+            font-weight: 600;
+            min-width: 32px;
+            text-align: center;
+            font-size: var(--font-size-base);
+        }
+        
+        .quantity-display-sm.low-stock {
+            color: var(--danger-color);
+            font-weight: 700;
+        }
+        
+        .table-min-qty {
+            font-size: var(--font-size-xs);
+            color: var(--gray-500);
+            text-align: center;
+            display: block;
+            margin-top: 2px;
+            font-weight: 500;
+        }
+        
+        .table-actions-cell {
+            text-align: center;
+            min-width: 90px;
+            vertical-align: middle;
+        }
+        
+        .table-action-btn {
+            padding: 6px 12px;
+            font-size: var(--font-size-xs);
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .low-stock-row {
+            background-color: #fef2f2 !important;
+        }
+        
+        .low-stock-row:hover {
+            background-color: #fee2e2 !important;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            color: var(--gray-400);
+            margin-bottom: 16px;
+        }
+        
+        .empty-state-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 8px;
+        }
+        
+        .empty-state-text {
+            font-size: var(--font-size-base);
+            color: var(--gray-600);
+            margin-bottom: 24px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Detail View */
+        .detail-view {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .detail-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        
+        .detail-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+        
+        .detail-image-container {
+            background: var(--gray-100);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            height: 400px;
+        }
+        
+        .detail-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .detail-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .detail-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .detail-label {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .detail-value {
+            font-size: var(--font-size-lg);
+            font-weight: 500;
+            color: var(--gray-900);
+            line-height: 1.6;
+        }
+        
+        .detail-quantity-section {
+            background: var(--gray-50);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 12px;
+        }
+        
+        .detail-quantity-label {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 12px;
+        }
+        
+        .detail-quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .detail-quantity-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: var(--font-size-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .detail-quantity-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+        
+        .detail-quantity-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            min-width: 80px;
+            text-align: center;
+            color: var(--gray-900);
+        }
+        
+        .detail-quantity-display.low-stock {
+            color: var(--danger-color);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .detail-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .form-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+        
+        .form-label.required::after {
+            content: ' *';
+            color: var(--danger-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: var(--font-size-sm);
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .form-control:disabled {
+            background-color: var(--gray-100);
+            cursor: not-allowed;
+        }
+        
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-hint {
+            font-size: var(--font-size-xs);
+            color: var(--gray-500);
+            margin-top: 4px;
+            margin-left: 2px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            font-size: var(--font-size-sm);
+            box-shadow: var(--box-shadow-lg);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background-color: var(--success-color);
+        }
+        
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+        
+        .notification.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .notification.info {
+            background-color: var(--info-color);
+        }
+        
+        /* View Sections */
+        .view-section {
+            display: none;
+        }
+        
+        .view-section.active {
+            display: block;
+        }
+        
+        /* Confirmation Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+            width: 90%;
+            max-width: 500px;
+            padding: 24px;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .modal-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-500);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        
+        .modal-close:hover {
+            background: var(--gray-100);
+            color: var(--gray-800);
+        }
+        
+        .modal-body {
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+        
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        
+        .modal-icon.warning {
+            color: var(--warning-color);
+        }
+        
+        .modal-icon.danger {
+            color: var(--danger-color);
+        }
+        
+        .modal-message {
+            font-size: var(--font-size-base);
+            color: var(--gray-800);
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        
+        .modal-submessage {
+            font-size: var(--font-size-sm);
+            color: var(--gray-600);
+            text-align: center;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .modal-btn {
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 100px;
+        }
+        
+        .modal-btn.cancel {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+        
+        .modal-btn.cancel:hover {
+            background: var(--gray-300);
+        }
+        
+        .modal-btn.confirm {
+            color: white;
+        }
+        
+        .modal-btn.confirm.warning {
+            background: var(--warning-color);
+        }
+        
+        .modal-btn.confirm.warning:hover {
+            background: #d97706;
+        }
+        
+        .modal-btn.confirm.danger {
+            background: var(--danger-color);
+        }
+        
+        .modal-btn.confirm.danger:hover {
+            background: #dc2626;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .form-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .detail-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-image-container {
+                height: 300px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .main-content.sidebar-open {
+                margin-left: var(--sidebar-width);
+            }
+            
+            .header {
+                left: 0;
+            }
+            
+            .header.sidebar-open {
+                left: var(--sidebar-width);
+            }
+            
+            .items-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+            
+            .search-input {
+                width: 200px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            table {
+                min-width: 800px;
+            }
+            
+            .modal {
+                width: 95%;
+                margin: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-input {
+                width: 160px;
+                padding-right: 50px;
+            }
+            
+            .search-clear {
+                right: 30px;
+            }
+            
+            .search-icon {
+                right: 10px;
+            }
+            
+            .view-buttons {
+                flex-direction: column;
+            }
+            
+            .view-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .table-image {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .table-name {
+                font-size: 0.95rem;
+            }
+            
+            .table-description {
+                font-size: 0.8rem;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .modal-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-brand">
+                    <i class="fas fa-warehouse sidebar-brand-icon"></i>
+                    <span class="sidebar-brand-text">InventoryPro</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <ul class="sidebar-nav">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-view="grid-view">
+                        <i class="fas fa-th nav-icon"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="table-all-view">
+                        <i class="fas fa-table nav-icon"></i>
+                        <span class="nav-text">All Items</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="table-low-view">
+                        <i class="fas fa-exclamation-triangle nav-icon"></i>
+                        <span class="nav-text">Low Stock</span>
+                        <span class="nav-badge" id="sidebar-low-stock-count">0</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="add-item-sidebar-btn">
+                        <i class="fas fa-plus nav-icon"></i>
+                        <span class="nav-text">Add Item</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div>InventoryPro v2.0</div>
+                <div>© 2026 All rights reserved</div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <div class="main-content" id="main-content">
+            <!-- Header -->
+            <header class="header" id="header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="mobile-sidebar-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="header-title" id="page-title">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <div class="search-input-container">
+                            <input type="text" id="search-input" class="search-input" placeholder="Search items by name, description, or location...">
+                            <button type="button" class="search-clear" id="search-clear-btn">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="add-item-btn">
+                        <i class="fas fa-plus"></i>
+                        <span>Add Item</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Grid View -->
+                <div id="grid-view" class="view-section active">
+                    <div class="view-buttons">
+                        <button class="view-btn active" data-target="grid-view">
+                            <i class="fas fa-th"></i> Grid View
+                        </button>
+                        <button class="view-btn" data-target="table-all-view">
+                            <i class="fas fa-table"></i> Table View
+                        </button>
+                    </div>
+                    
+                    <div id="items-list" class="items-grid">
+                        <!-- Items will be dynamically inserted here -->
+                    </div>
+                    
+                    <div id="empty-state" class="empty-state" style="display: none;">
+                        <i class="fas fa-box-open empty-state-icon"></i>
+                        <h3 class="empty-state-title">No Items Found</h3>
+                        <p class="empty-state-text">Your inventory is empty. Click "Add Item" to start tracking your inventory items.</p>
+                        <button class="btn btn-primary" id="add-first-item-btn">
+                            <i class="fas fa-plus"></i> Add Your First Item
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Table All View - FIXED COLUMN STRUCTURE -->
+                <div id="table-all-view" class="view-section">
+                    <div class="view-buttons">
+                        <button class="view-btn" data-target="grid-view">
+                            <i class="fas fa-th"></i> Grid View
+                        </button>
+                        <button class="view-btn active" data-target="table-all-view">
+                            <i class="fas fa-table"></i> Table View
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Item Name</th>
+                                        <th>Description</th>
+                                        <th>Location</th>
+                                        <th>Quantity / Min</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-all-body">
+                                    <!-- Table rows will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Table Low Stock View - FIXED COLUMN STRUCTURE -->
+                <div id="table-low-view" class="view-section">
+                    <div class="view-buttons">
+                        <button class="view-btn" data-target="grid-view">
+                            <i class="fas fa-th"></i> Grid View
+                        </button>
+                        <button class="view-btn" data-target="table-all-view">
+                            <i class="fas fa-table"></i> All Items
+                        </button>
+                        <button class="view-btn active" data-target="table-low-view">
+                            <i class="fas fa-exclamation-triangle"></i> Low Stock Only
+                        </button>
+                    </div>
+                    
+                    <div id="low-stock-empty" class="empty-state" style="display: none;">
+                        <i class="fas fa-check-circle empty-state-icon" style="color: var(--success-color);"></i>
+                        <h3 class="empty-state-title">All Items Well-Stocked!</h3>
+                        <p class="empty-state-text">Great job! All your inventory items are above their minimum stock levels. No action needed at this time.</p>
+                        <button class="btn btn-secondary" data-target="grid-view">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </button>
+                    </div>
+                    
+                    <div class="table-container" id="low-stock-table-container">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Item Name</th>
+                                        <th>Description</th>
+                                        <th>Location</th>
+                                        <th>Quantity / Min</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-low-body">
+                                    <!-- Table rows will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Detail View -->
+                <div id="detail-view" class="view-section">
+                    <div class="detail-view">
+                        <div class="detail-header">
+                            <h2 class="detail-title" id="detail-page-title">Item Details</h2>
+                            <button class="btn btn-secondary" id="back-to-list-btn">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                        </div>
+                        
+                        <div class="detail-content">
+                            <div class="detail-image-container">
+                                <img id="detail-image" src="https://via.placeholder.com/400x300?text=No+Image" alt="Item image" class="detail-image">
+                            </div>
+                            
+                            <div class="detail-info">
+                                <div class="detail-section">
+                                    <div class="detail-label">Item Name</div>
+                                    <div class="detail-value" id="detail-name">-</div>
+                                </div>
+                                
+                                <div class="detail-section">
+                                    <div class="detail-label">Description</div>
+                                    <div class="detail-value" id="detail-description" style="line-height: 1.7;">-</div>
+                                </div>
+                                
+                                <div class="detail-section">
+                                    <div class="detail-label">Location</div>
+                                    <div class="detail-value" id="detail-location">-</div>
+                                </div>
+                                
+                                <div class="detail-section">
+                                    <div class="detail-label">Current Quantity</div>
+                                    <div class="detail-value" id="detail-quantity">-</div>
+                                </div>
+                                
+                                <div class="detail-section">
+                                    <div class="detail-label">Minimum Quantity</div>
+                                    <div class="detail-value" id="detail-min-quantity">-</div>
+                                </div>
+                                
+                                <div class="detail-section">
+                                    <div class="detail-quantity-section">
+                                        <div class="detail-quantity-label">Update Quantity</div>
+                                        <div class="detail-quantity-controls">
+                                            <button id="detail-reduce-btn" class="detail-quantity-btn">-</button>
+                                            <div id="detail-quantity-display" class="detail-quantity-display">0</div>
+                                            <button id="detail-add-btn" class="detail-quantity-btn">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-actions">
+                                    <button class="btn btn-primary" id="edit-item-btn">
+                                        <i class="fas fa-edit"></i> Edit Item
+                                    </button>
+                                    <button class="btn btn-danger" id="delete-item-btn">
+                                        <i class="fas fa-trash"></i> Delete Item
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Add/Edit Form View -->
+                <div id="form-view" class="view-section">
+                    <div class="form-container">
+                        <h2 class="form-title" id="form-title">Add New Item</h2>
+                        
+                        <form id="new-item-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label required" for="item-name">Item Name</label>
+                                    <input type="text" id="item-name" class="form-control" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label required" for="item-location">Location</label>
+                                    <input type="text" id="item-location" class="form-control" required>
+                                    <div class="form-hint">e.g., Warehouse A, Shelf 3</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label required" for="item-quantity">Current Quantity</label>
+                                    <input type="number" id="item-quantity" class="form-control" min="0" value="0" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label required" for="item-min-quantity">Minimum Quantity</label>
+                                    <input type="number" id="item-min-quantity" class="form-control" min="0" value="0" required>
+                                    <div class="form-hint">Get alerts when stock reaches this level</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="item-image">Image URL</label>
+                                    <input type="url" id="item-image" class="form-control" placeholder="https://example.com/image.jpg">
+                                </div>
+                                
+                                <div class="form-group" style="grid-column: span 2;">
+                                    <label class="form-label" for="item-description">Description</label>
+                                    <textarea id="item-description" class="form-control" placeholder="Enter detailed description..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" id="cancel-form-btn">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                                <button type="submit" class="btn btn-success" id="form-submit-btn">
+                                    <i class="fas fa-save"></i> Save Item
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modals -->
+    <div class="modal-overlay" id="confirm-update-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Confirm Update</div>
+                <button class="modal-close" id="close-update-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="modal-message" id="update-item-name">Are you sure you want to update this item?</div>
+                <div class="modal-submessage">This will overwrite the existing item information.</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="cancel-update">Cancel</button>
+                <button class="modal-btn confirm warning" id="confirm-update">Update Item</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="confirm-delete-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Confirm Deletion</div>
+                <button class="modal-close" id="close-delete-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="modal-message" id="delete-item-name">Are you sure you want to delete this item?</div>
+                <div class="modal-submessage">This action cannot be undone. All item data will be permanently deleted.</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="cancel-delete">Cancel</button>
+                <button class="modal-btn confirm danger" id="confirm-delete">Delete Item</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notification-message">Notification message</span>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const mobileSidebarToggle = document.getElementById('mobile-sidebar-toggle');
+        const mainContent = document.getElementById('main-content');
+        const header = document.getElementById('header');
+        const pageTitle = document.getElementById('page-title');
+        
+        const itemsList = document.getElementById('items-list');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const searchClearBtn = document.getElementById('search-clear-btn');
+        const addItemBtn = document.getElementById('add-item-btn');
+        const addFirstItemBtn = document.getElementById('add-first-item-btn');
+        const addSidebarItemBtn = document.getElementById('add-item-sidebar-btn');
+        
+        const gridView = document.getElementById('grid-view');
+        const tableAllView = document.getElementById('table-all-view');
+        const tableLowView = document.getElementById('table-low-view');
+        const detailView = document.getElementById('detail-view');
+        const formView = document.getElementById('form-view');
+        
+        const backToListBtn = document.getElementById('back-to-list-btn');
+        const cancelFormBtn = document.getElementById('cancel-form-btn');
+        const newItemForm = document.getElementById('new-item-form');
+        const formTitle = document.getElementById('form-title');
+        const formSubmitBtn = document.getElementById('form-submit-btn');
+        
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notification-message');
+        
+        // Detail view elements
+        const detailPageTitle = document.getElementById('detail-page-title');
+        const detailImage = document.getElementById('detail-image');
+        const detailName = document.getElementById('detail-name');
+        const detailDescription = document.getElementById('detail-description');
+        const detailLocation = document.getElementById('detail-location');
+        const detailQuantity = document.getElementById('detail-quantity');
+        const detailMinQuantity = document.getElementById('detail-min-quantity');
+        const detailQuantityDisplay = document.getElementById('detail-quantity-display');
+        const detailReduceBtn = document.getElementById('detail-reduce-btn');
+        const detailAddBtn = document.getElementById('detail-add-btn');
+        const editItemBtn = document.getElementById('edit-item-btn');
+        const deleteItemBtn = document.getElementById('delete-item-btn');
+        
+        // Table elements
+        const tableAllBody = document.getElementById('table-all-body');
+        const tableLowBody = document.getElementById('table-low-body');
+        const lowStockEmpty = document.getElementById('low-stock-empty');
+        const lowStockTableContainer = document.getElementById('low-stock-table-container');
+        
+        // Stats elements - only sidebar badge remains
+        const sidebarLowStockCount = document.getElementById('sidebar-low-stock-count');
+        
+        // Confirmation modals
+        const confirmUpdateModal = document.getElementById('confirm-update-modal');
+        const confirmDeleteModal = document.getElementById('confirm-delete-modal');
+        const closeUpdateModal = document.getElementById('close-update-modal');
+        const closeDeleteModal = document.getElementById('close-delete-modal');
+        const cancelUpdateBtn = document.getElementById('cancel-update');
+        const confirmUpdateBtn = document.getElementById('confirm-update');
+        const cancelDeleteBtn = document.getElementById('cancel-delete');
+        const confirmDeleteBtn = document.getElementById('confirm-delete');
+        const updateItemName = document.getElementById('update-item-name');
+        const deleteItemName = document.getElementById('delete-item-name');
+        
+        // State
+        let items = JSON.parse(localStorage.getItem('inventoryItems')) || [
+            {
+                id: 'item1',
+                name: 'Wireless Headphones',
+                description: 'Premium noise-cancelling wireless headphones with 30-hour battery life.',
+                image: 'https://via.placeholder.com/150/4361ee/ffffff?text=Headphones',
+                location: 'Warehouse A, Shelf 3',
+                quantity: 15,
+                minQuantity: 5
+            },
+            {
+                id: 'item2',
+                name: 'Mechanical Keyboard',
+                description: 'RGB mechanical keyboard with customizable keys and wrist rest.',
+                image: 'https://via.placeholder.com/150/3f37c9/ffffff?text=Keyboard',
+                location: 'Warehouse B, Shelf 1',
+                quantity: 12,
+                minQuantity: 10
+            },
+            {
+                id: 'item3',
+                name: 'Monitor Stand',
+                description: 'Adjustable aluminum monitor stand with cable management.',
+                image: 'https://via.placeholder.com/150/4cc9f0/ffffff?text=Stand',
+                location: 'Warehouse A, Shelf 5',
+                quantity: 22,
+                minQuantity: 7
+            },
+            {
+                id: 'item4',
+                name: 'USB-C Hub',
+                description: '7-in-1 USB-C hub with HDMI, USB ports, and card readers.',
+                image: 'https://via.placeholder.com/150/f72585/ffffff?text=Hub',
+                location: 'Warehouse C, Shelf 2',
+                quantity: 6,
+                minQuantity: 5
+            },
+            {
+                id: 'item5',
+                name: 'Ergonomic Chair',
+                description: 'Adjustable office chair with lumbar support and breathable mesh back.',
+                image: 'https://via.placeholder.com/150/4895ef/ffffff?text=Chair',
+                location: 'Warehouse B, Shelf 4',
+                quantity: 12,
+                minQuantity: 3
+            },
+            {
+                id: 'item6',
+                name: 'Desk Lamp',
+                description: 'LED desk lamp with adjustable brightness and color temperature.',
+                image: 'https://via.placeholder.com/150/7209b7/ffffff?text=Lamp',
+                location: 'Warehouse A, Shelf 2',
+                quantity: 6,
+                minQuantity: 5
+            },
+            {
+                id: 'item7',
+                name: 'Wireless Mouse',
+                description: 'Ergonomic wireless mouse with adjustable DPI settings.',
+                image: 'https://via.placeholder.com/150/4cc9f0/ffffff?text=Mouse',
+                location: 'Warehouse B, Shelf 3',
+                quantity: 18,
+                minQuantity: 10
+            }
+        ];
+        let currentItemId = null;
+        let currentEditItemId = null;
+        let isSidebarCollapsed = false;
+        let pendingUpdateItem = null;
+        let pendingDeleteItem = null;
+        
+        // Initialize the app
+        function init() {
+            // Save initial items to localStorage if not exists
+            if (!localStorage.getItem('inventoryItems')) {
+                saveItemsToLocalStorage();
+            }
+            
+            // Update sidebar badge
+            updateSidebarBadge();
+            
+            // Render items
+            renderItems();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Setup view buttons
+            setupViewButtons();
+            
+            // Setup modal event listeners
+            setupModalListeners();
+            
+            // Setup search clear button
+            setupSearchClear();
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Sidebar toggle
+            sidebarToggle.addEventListener('click', toggleSidebar);
+            mobileSidebarToggle.addEventListener('click', toggleMobileSidebar);
+            
+            // Search input
+            searchInput.addEventListener('input', (e) => {
+                renderItems(e.target.value);
+                renderTableViews();
+                // Toggle clear button visibility
+                searchClearBtn.style.display = e.target.value.trim() !== '' ? 'flex' : 'none';
+            });
+            
+            // Add item buttons
+            addItemBtn.addEventListener('click', () => showItemForm());
+            addFirstItemBtn.addEventListener('click', () => showItemForm());
+            addSidebarItemBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                showItemForm();
+            });
+            
+            // Back to list button
+            backToListBtn.addEventListener('click', showItemList);
+            
+            // Cancel form button
+            cancelFormBtn.addEventListener('click', () => {
+                if (currentEditItemId) {
+                    // Return to detail view when cancelling edit
+                    const id = currentEditItemId;
+                    currentEditItemId = null;
+                    showItemDetail(id);
+                } else {
+                    showItemList();
+                }
+            });
+            
+            // New item form submit
+            newItemForm.addEventListener('submit', handleFormSubmit);
+            
+            // Detail view buttons
+            detailReduceBtn.addEventListener('click', () => updateQuantity(currentItemId, -1));
+            detailAddBtn.addEventListener('click', () => updateQuantity(currentItemId, 1));
+            deleteItemBtn.addEventListener('click', () => showDeleteConfirmation(currentItemId));
+            editItemBtn.addEventListener('click', () => showItemForm(currentItemId));
+            
+            // Navigation links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active state
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding view
+                    const view = this.dataset.view;
+                    switch(view) {
+                        case 'grid-view':
+                            showItemList();
+                            break;
+                        case 'table-all-view':
+                            showTableAll();
+                            break;
+                        case 'table-low-view':
+                            showTableLowStock();
+                            break;
+                    }
+                });
+            });
+            
+            // View buttons
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const target = this.dataset.target;
+                    switch(target) {
+                        case 'grid-view':
+                            showItemList();
+                            break;
+                        case 'table-all-view':
+                            showTableAll();
+                            break;
+                        case 'table-low-view':
+                            showTableLowStock();
+                            break;
+                    }
+                });
+            });
+        }
+        
+        // Setup search clear button functionality
+        function setupSearchClear() {
+            searchClearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchClearBtn.style.display = 'none';
+                // Trigger search with empty string to show all items
+                renderItems('');
+                renderTableViews();
+                // Focus back on search input for quick re-entry
+                searchInput.focus();
+            });
+            
+            // Initially hide the clear button
+            searchClearBtn.style.display = 'none';
+        }
+        
+        // Setup modal event listeners
+        function setupModalListeners() {
+            // Close modals
+            closeUpdateModal.addEventListener('click', () => confirmUpdateModal.classList.remove('active'));
+            closeDeleteModal.addEventListener('click', () => confirmDeleteModal.classList.remove('active'));
+            
+            // Cancel buttons
+            cancelUpdateBtn.addEventListener('click', () => confirmUpdateModal.classList.remove('active'));
+            cancelDeleteBtn.addEventListener('click', () => confirmDeleteModal.classList.remove('active'));
+            
+            // Confirm buttons
+            confirmUpdateBtn.addEventListener('click', () => {
+                if (pendingUpdateItem) {
+                    processUpdateItem(pendingUpdateItem);
+                    confirmUpdateModal.classList.remove('active');
+                    pendingUpdateItem = null;
+                }
+            });
+            
+            confirmDeleteBtn.addEventListener('click', () => {
+                if (pendingDeleteItem) {
+                    processDeleteItem(pendingDeleteItem);
+                    confirmDeleteModal.classList.remove('active');
+                    pendingDeleteItem = null;
+                }
+            });
+            
+            // Close modals when clicking outside
+            confirmUpdateModal.addEventListener('click', (e) => {
+                if (e.target === confirmUpdateModal) {
+                    confirmUpdateModal.classList.remove('active');
+                }
+            });
+            
+            confirmDeleteModal.addEventListener('click', (e) => {
+                if (e.target === confirmDeleteModal) {
+                    confirmDeleteModal.classList.remove('active');
+                }
+            });
+        }
+        
+        // Setup view buttons
+        function setupViewButtons() {
+            document.querySelectorAll('[data-target]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const target = this.dataset.target;
+                    switch(target) {
+                        case 'grid-view':
+                            showItemList();
+                            break;
+                        case 'table-all-view':
+                            showTableAll();
+                            break;
+                        case 'table-low-view':
+                            showTableLowStock();
+                            break;
+                    }
+                });
+            });
+        }
+        
+        // Toggle sidebar
+        function toggleSidebar() {
+            isSidebarCollapsed = !isSidebarCollapsed;
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('sidebar-collapsed');
+            header.classList.toggle('sidebar-collapsed');
+            
+            // Update toggle icon
+            const icon = sidebarToggle.querySelector('i');
+            if (isSidebarCollapsed) {
+                icon.classList.remove('fa-chevron-left');
+                icon.classList.add('fa-chevron-right');
+            } else {
+                icon.classList.remove('fa-chevron-right');
+                icon.classList.add('fa-chevron-left');
+            }
+        }
+        
+        // Toggle mobile sidebar
+        function toggleMobileSidebar() {
+            sidebar.classList.toggle('open');
+            mainContent.classList.toggle('sidebar-open');
+            header.classList.toggle('sidebar-open');
+        }
+        
+        // Update sidebar badge for low stock items - ONLY SHOW WHEN COUNT > 0
+        function updateSidebarBadge() {
+            const lowStockItems = items.filter(item => item.quantity <= item.minQuantity);
+            const count = lowStockItems.length;
+            sidebarLowStockCount.textContent = count;
+            
+            // Only show the badge when there are low stock items
+            if (count > 0) {
+                sidebarLowStockCount.style.display = 'flex';
+            } else {
+                sidebarLowStockCount.style.display = 'none';
+            }
+        }
+        
+        // Show list view (Grid)
+        function showItemList() {
+            // Hide all views
+            gridView.classList.remove('active');
+            tableAllView.classList.remove('active');
+            tableLowView.classList.remove('active');
+            detailView.classList.remove('active');
+            formView.classList.remove('active');
+            
+            // Show grid view
+            gridView.classList.add('active');
+            
+            // Update UI
+            pageTitle.textContent = 'Dashboard';
+            currentItemId = null;
+            currentEditItemId = null;
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-view="grid-view"]').classList.add('active');
+            
+            // Update active view buttons
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-target="grid-view"]').classList.add('active');
+            
+            renderItems(searchInput.value);
+        }
+        
+        // Show table view - All items
+        function showTableAll() {
+            // Hide all views
+            gridView.classList.remove('active');
+            tableAllView.classList.remove('active');
+            tableLowView.classList.remove('active');
+            detailView.classList.remove('active');
+            formView.classList.remove('active');
+            
+            // Show table all view
+            tableAllView.classList.add('active');
+            
+            // Update UI
+            pageTitle.textContent = 'All Items';
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-view="table-all-view"]').classList.add('active');
+            
+            // Update active view buttons
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-target="table-all-view"]').classList.add('active');
+            
+            renderTableAll();
+        }
+        
+        // Show table view - Low stock items
+        function showTableLowStock() {
+            // Hide all views
+            gridView.classList.remove('active');
+            tableAllView.classList.remove('active');
+            tableLowView.classList.remove('active');
+            detailView.classList.remove('active');
+            formView.classList.remove('active');
+            
+            // Show table low stock view
+            tableLowView.classList.add('active');
+            
+            // Update UI
+            pageTitle.textContent = 'Low Stock Items';
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-view="table-low-view"]').classList.add('active');
+            
+            // Update active view buttons
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-target="table-low-view"]').classList.add('active');
+            
+            renderTableLowStock();
+        }
+        
+        // Show detail view
+        function showItemDetail(id) {
+            const item = items.find(item => item.id === id);
+            if (!item) return;
+            
+            currentItemId = id;
+            currentEditItemId = null;
+            
+            // Hide all views
+            gridView.classList.remove('active');
+            tableAllView.classList.remove('active');
+            tableLowView.classList.remove('active');
+            detailView.classList.remove('active');
+            formView.classList.remove('active');
+            
+            // Show detail view
+            detailView.classList.add('active');
+            
+            // Update UI
+            detailPageTitle.textContent = item.name;
+            pageTitle.textContent = 'Item Details';
+            
+            // Populate detail view
+            detailImage.src = item.image || 'https://via.placeholder.com/400x300?text=No+Image';
+            detailImage.onerror = () => {
+                detailImage.src = 'https://via.placeholder.com/400x300/e9ecef/555?text=Image+Error';
+            };
+            detailName.textContent = item.name;
+            detailDescription.textContent = item.description || 'No description available';
+            detailLocation.textContent = item.location;
+            
+            detailQuantity.textContent = item.quantity;
+            detailMinQuantity.textContent = item.minQuantity;
+            detailQuantityDisplay.textContent = item.quantity;
+            detailQuantityDisplay.className = 'detail-quantity-display';
+            
+            // Highlight if low stock
+            if (item.quantity <= item.minQuantity) {
+                detailQuantityDisplay.classList.add('low-stock');
+            }
+            
+            // Update disable state for reduce button
+            detailReduceBtn.disabled = item.quantity <= 0;
+        }
+        
+        // Show add/edit item form
+        function showItemForm(itemId = null) {
+            currentEditItemId = itemId;
+            
+            // Hide all views
+            gridView.classList.remove('active');
+            tableAllView.classList.remove('active');
+            tableLowView.classList.remove('active');
+            detailView.classList.remove('active');
+            formView.classList.remove('active');
+            
+            // Show form view
+            formView.classList.add('active');
+            
+            if (itemId) {
+                // Edit mode
+                const item = items.find(i => i.id === itemId);
+                if (item) {
+                    // Populate form with item data
+                    document.getElementById('item-name').value = item.name;
+                    document.getElementById('item-description').value = item.description || '';
+                    document.getElementById('item-image').value = item.image || '';
+                    document.getElementById('item-location').value = item.location;
+                    document.getElementById('item-quantity').value = item.quantity;
+                    document.getElementById('item-min-quantity').value = item.minQuantity;
+                    
+                    formTitle.textContent = 'Edit Item';
+                    formSubmitBtn.innerHTML = '<i class="fas fa-save"></i> Update Item';
+                    formSubmitBtn.className = 'btn btn-success';
+                    pageTitle.textContent = 'Edit Item';
+                }
+            } else {
+                // Add mode - reset form
+                newItemForm.reset();
+                formTitle.textContent = 'Add New Item';
+                formSubmitBtn.innerHTML = '<i class="fas fa-save"></i> Save Item';
+                formSubmitBtn.className = 'btn btn-success';
+                pageTitle.textContent = 'Add New Item';
+            }
+        }
+        
+        // Render items list (Grid view)
+        function renderItems(searchQuery = '') {
+            // Filter items based on search query
+            const filteredItems = items.filter(item => {
+                const searchLower = searchQuery.toLowerCase();
+                return (
+                    item.name.toLowerCase().includes(searchLower) ||
+                    (item.description && item.description.toLowerCase().includes(searchLower)) ||
+                    item.location.toLowerCase().includes(searchLower)
+                );
+            });
+            
+            // Toggle empty state visibility
+            if (filteredItems.length === 0) {
+                emptyState.style.display = 'block';
+                itemsList.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                itemsList.style.display = 'grid';
+            }
+            
+            // Clear current items
+            itemsList.innerHTML = '';
+            
+            // Render each item
+            filteredItems.forEach(item => {
+                const isLowStock = item.quantity <= item.minQuantity;
+                
+                const itemCard = document.createElement('div');
+                itemCard.className = 'item-card';
+                if (isLowStock) {
+                    itemCard.innerHTML = `
+                        <div class="item-image-container">
+                            <div class="low-stock-badge">
+                                <i class="fas fa-exclamation-circle"></i> Low Stock
+                            </div>
+                            <img src="${item.image || 'https://via.placeholder.com/150/e9ecef/555?text=No+Image'}" 
+                                 alt="${item.name}" 
+                                 class="item-image"
+                                 onerror="this.onerror=null; this.src='https://via.placeholder.com/150/e9ecef/555?text=Image+Error'">
+                        </div>
+                    `;
+                } else {
+                    itemCard.innerHTML = `
+                        <div class="item-image-container">
+                            <img src="${item.image || 'https://via.placeholder.com/150/e9ecef/555?text=No+Image'}" 
+                                 alt="${item.name}" 
+                                 class="item-image"
+                                 onerror="this.onerror=null; this.src='https://via.placeholder.com/150/e9ecef/555?text=Image+Error'">
+                        </div>
+                    `;
+                }
+                
+                itemCard.innerHTML += `
+                    <div class="item-details">
+                        <h3 class="item-name">${item.name}</h3>
+                        <p class="item-description">${item.description || 'No description available'}</p>
+                        <div class="item-meta">
+                            <span class="item-location">${item.location}</span>
+                            <span class="${isLowStock ? 'low-stock' : ''}" style="font-weight: 600;">
+                                ${item.quantity} / ${item.minQuantity}
+                            </span>
+                        </div>
+                        <div class="quantity-container">
+                            <button class="quantity-btn reduce-btn" data-id="${item.id}" ${item.quantity <= 0 ? 'disabled' : ''}>-</button>
+                            <div class="quantity-display ${isLowStock ? 'low-stock' : ''}">${item.quantity}</div>
+                            <button class="quantity-btn add-btn" data-id="${item.id}">+</button>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn btn-secondary item-action-btn view-btn" data-id="${item.id}">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </div>
+                    </div>
+                `;
+                itemsList.appendChild(itemCard);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.reduce-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    updateQuantity(id, -1);
+                });
+            });
+            
+            document.querySelectorAll('.add-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    updateQuantity(id, 1);
+                });
+            });
+            
+            document.querySelectorAll('.view-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    showItemDetail(id);
+                });
+            });
+        }
+        
+        // Render table view - All items - FIXED COLUMN STRUCTURE
+        function renderTableAll() {
+            tableAllBody.innerHTML = '';
+            
+            if (items.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="6" style="text-align: center; padding: 40px; color: var(--gray-500);">
+                        <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 12px;"></i><br>
+                        No items in inventory. Add items to see them here.
+                    </td>
+                `;
+                tableAllBody.appendChild(row);
+                return;
+            }
+            
+            // Filter items based on search
+            const filteredItems = items.filter(item => {
+                const searchLower = searchInput.value.toLowerCase();
+                return (
+                    item.name.toLowerCase().includes(searchLower) ||
+                    (item.description && item.description.toLowerCase().includes(searchLower)) ||
+                    item.location.toLowerCase().includes(searchLower)
+                );
+            });
+            
+            if (filteredItems.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="6" style="text-align: center; padding: 40px; color: var(--gray-500);">
+                        <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 12px;"></i><br>
+                        No items match your search criteria.
+                    </td>
+                `;
+                tableAllBody.appendChild(row);
+                return;
+            }
+            
+            filteredItems.forEach(item => {
+                const isLowStock = item.quantity <= item.minQuantity;
+                
+                const row = document.createElement('tr');
+                if (isLowStock) {
+                    row.className = 'low-stock-row';
+                }
+                
+                // FIXED COLUMN STRUCTURE - 6 columns matching headers
+                row.innerHTML = `
+                    <td class="table-image-cell">
+                        <img src="${item.image || 'https://via.placeholder.com/60/e9ecef/555?text=No+Image'}" 
+                             alt="${item.name}" 
+                             class="table-image"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/60/e9ecef/555?text=No+Image'">
+                    </td>
+                    <td>
+                        <span class="table-name">${item.name}</span>
+                    </td>
+                    <td>
+                        <span class="table-description">${item.description || '-'}</span>
+                    </td>
+                    <td>
+                        <span class="table-location">${item.location}</span>
+                    </td>
+                    <td style="text-align: center; min-width: 120px;">
+                        <div class="quantity-controls">
+                            <button class="quantity-btn-sm table-reduce-btn" data-id="${item.id}" ${item.quantity <= 0 ? 'disabled' : ''}>-</button>
+                            <div class="quantity-display-sm ${isLowStock ? 'low-stock' : ''}">${item.quantity}</div>
+                            <button class="quantity-btn-sm table-add-btn" data-id="${item.id}">+</button>
+                        </div>
+                        <span class="table-min-qty">Min: ${item.minQuantity}</span>
+                    </td>
+                    <td class="table-actions-cell">
+                        <button class="btn btn-secondary table-action-btn view-btn" data-id="${item.id}">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                `;
+                tableAllBody.appendChild(row);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.table-reduce-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    updateQuantity(id, -1);
+                });
+            });
+            
+            document.querySelectorAll('.table-add-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    updateQuantity(id, 1);
+                });
+            });
+            
+            document.querySelectorAll('.view-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    showItemDetail(id);
+                });
+            });
+        }
+        
+        // Render table view - Low stock items - FIXED COLUMN STRUCTURE
+        function renderTableLowStock() {
+            const lowStockItems = items.filter(item => item.quantity <= item.minQuantity);
+            
+            // Show/hide empty state
+            if (lowStockItems.length === 0) {
+                lowStockEmpty.style.display = 'block';
+                lowStockTableContainer.style.display = 'none';
+            } else {
+                lowStockEmpty.style.display = 'none';
+                lowStockTableContainer.style.display = 'block';
+            }
+            
+            tableLowBody.innerHTML = '';
+            
+            if (lowStockItems.length === 0) return;
+            
+            lowStockItems.forEach(item => {
+                const row = document.createElement('tr');
+                row.className = 'low-stock-row';
+                
+                // FIXED COLUMN STRUCTURE - 6 columns matching headers
+                row.innerHTML = `
+                    <td class="table-image-cell">
+                        <img src="${item.image || 'https://via.placeholder.com/60/e9ecef/555?text=No+Image'}" 
+                             alt="${item.name}" 
+                             class="table-image"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/60/e9ecef/555?text=No+Image'">
+                    </td>
+                    <td>
+                        <span class="table-name">${item.name}</span>
+                    </td>
+                    <td>
+                        <span class="table-description">${item.description || '-'}</span>
+                    </td>
+                    <td>
+                        <span class="table-location">${item.location}</span>
+                    </td>
+                    <td style="text-align: center; min-width: 120px;">
+                        <div class="quantity-controls">
+                            <button class="quantity-btn-sm table-reduce-btn" data-id="${item.id}" ${item.quantity <= 0 ? 'disabled' : ''}>-</button>
+                            <div class="quantity-display-sm low-stock">${item.quantity}</div>
+                            <button class="quantity-btn-sm table-add-btn" data-id="${item.id}">+</button>
+                        </div>
+                        <span class="table-min-qty">Min: ${item.minQuantity}</span>
+                    </td>
+                    <td class="table-actions-cell">
+                        <button class="btn btn-secondary table-action-btn view-btn" data-id="${item.id}">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                `;
+                tableLowBody.appendChild(row);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.table-reduce-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    updateQuantity(id, -1);
+                });
+            });
+            
+            document.querySelectorAll('.table-add-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    updateQuantity(id, 1);
+                });
+            });
+            
+            document.querySelectorAll('.view-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id || e.currentTarget.dataset.id;
+                    showItemDetail(id);
+                });
+            });
+        }
+        
+        // Render both table views (called after updates)
+        function renderTableViews() {
+            if (tableAllView.classList.contains('active')) {
+                renderTableAll();
+            }
+            if (tableLowView.classList.contains('active')) {
+                renderTableLowStock();
+            }
+        }
+        
+        // Show delete confirmation modal
+        function showDeleteConfirmation(id) {
+            const item = items.find(item => item.id === id);
+            if (!item) return;
+            
+            pendingDeleteItem = id;
+            deleteItemName.textContent = `Are you sure you want to delete "${item.name}"?`;
+            confirmDeleteModal.classList.add('active');
+        }
+        
+        // Process delete item after confirmation
+        function processDeleteItem(id) {
+            if (!id) return;
+            
+            const itemIndex = items.findIndex(item => item.id === id);
+            if (itemIndex === -1) return;
+            
+            const itemName = items[itemIndex].name;
+            
+            // Remove item
+            items.splice(itemIndex, 1);
+            
+            // Save to localStorage
+            saveItemsToLocalStorage();
+            updateSidebarBadge();
+            renderTableViews();
+            
+            // Show notification
+            showNotification(`"${itemName}" has been deleted from your inventory`, 'success');
+            
+            // Go back to list
+            showItemList();
+        }
+        
+        // Handle form submission (add or update)
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('item-name').value.trim();
+            const description = document.getElementById('item-description').value.trim();
+            const image = document.getElementById('item-image').value.trim() || 'https://via.placeholder.com/150/e9ecef/555?text=No+Image';
+            const location = document.getElementById('item-location').value.trim();
+            const quantity = parseInt(document.getElementById('item-quantity').value);
+            const minQuantity = parseInt(document.getElementById('item-min-quantity').value);
+            
+            // Validate
+            if (!name || !location || isNaN(quantity) || isNaN(minQuantity)) {
+                showNotification('Please fill all required fields correctly', 'error');
+                return;
+            }
+            
+            if (currentEditItemId) {
+                // Show confirmation modal for update
+                pendingUpdateItem = {
+                    id: currentEditItemId,
+                    name,
+                    description,
+                    image,
+                    location,
+                    quantity,
+                    minQuantity
+                };
+                
+                updateItemName.textContent = `Are you sure you want to update "${name}"?`;
+                confirmUpdateModal.classList.add('active');
+            } else {
+                // Create new item without confirmation
+                const newItem = {
+                    id: 'item' + Date.now(),
+                    name,
+                    description,
+                    image,
+                    location,
+                    quantity,
+                    minQuantity
+                };
+                
+                // Add to items array
+                items.push(newItem);
+                
+                // Save to localStorage
+                saveItemsToLocalStorage();
+                updateSidebarBadge();
+                renderTableViews();
+                
+                // Show success message
+                showNotification(`"${name}" has been added to your inventory!`, 'success');
+                
+                // Return to list view
+                showItemList();
+            }
+        }
+        
+        // Process update item after confirmation
+        function processUpdateItem(itemData) {
+            const itemIndex = items.findIndex(item => item.id === itemData.id);
+            if (itemIndex !== -1) {
+                items[itemIndex] = {
+                    ...items[itemIndex],
+                    name: itemData.name,
+                    description: itemData.description,
+                    image: itemData.image,
+                    location: itemData.location,
+                    quantity: itemData.quantity,
+                    minQuantity: itemData.minQuantity
+                };
+                
+                saveItemsToLocalStorage();
+                updateSidebarBadge();
+                renderTableViews();
+                showNotification(`"${itemData.name}" has been updated successfully!`, 'success');
+                
+                // Show the updated detail view
+                const updatedId = itemData.id;
+                currentEditItemId = null;
+                showItemDetail(updatedId);
+            }
+        }
+        
+        // Update item quantity
+        function updateQuantity(id, change) {
+            const itemIndex = items.findIndex(item => item.id === id);
+            if (itemIndex === -1) return;
+            
+            const item = items[itemIndex];
+            let newQuantity = item.quantity + change;
+            
+            // Ensure quantity doesn't go below zero
+            if (newQuantity < 0) newQuantity = 0;
+            
+            // Update item quantity
+            items[itemIndex].quantity = newQuantity;
+            
+            // Save to localStorage
+            saveItemsToLocalStorage();
+            updateSidebarBadge();
+            
+            // Show notification if stock is low
+            if (newQuantity <= item.minQuantity && item.quantity > item.minQuantity) {
+                showNotification(`⚠️ "${item.name}" is now at or below minimum stock level!`, 'warning');
+            } else if (change > 0 && newQuantity > item.minQuantity && item.quantity <= item.minQuantity) {
+                showNotification(`✅ "${item.name}" stock level has been restored!`, 'success');
+            }
+            
+            // Re-render items or update detail view
+            if (detailView.classList.contains('active') && currentItemId === id) {
+                detailQuantity.textContent = newQuantity;
+                detailQuantityDisplay.textContent = newQuantity;
+                
+                // Update low stock indicator
+                if (newQuantity <= item.minQuantity) {
+                    detailQuantityDisplay.classList.add('low-stock');
+                } else {
+                    detailQuantityDisplay.classList.remove('low-stock');
+                }
+                
+                // Update disable state for reduce button
+                detailReduceBtn.disabled = newQuantity <= 0;
+            }
+            
+            // Always re-render the list and tables to keep them in sync
+            renderItems(searchInput.value);
+            renderTableViews();
+        }
+        
+        // Delete item (called from modal confirmation)
+        function deleteItem() {
+            if (!currentItemId) return;
+            
+            const itemIndex = items.findIndex(item => item.id === currentItemId);
+            if (itemIndex === -1) return;
+            
+            const itemName = items[itemIndex].name;
+            
+            // Remove item
+            items.splice(itemIndex, 1);
+            
+            // Save to localStorage
+            saveItemsToLocalStorage();
+            updateSidebarBadge();
+            renderTableViews();
+            
+            // Show notification
+            showNotification(`"${itemName}" has been deleted from your inventory`, 'success');
+            
+            // Go back to list
+            showItemList();
+        }
+        
+        // Save items to localStorage
+        function saveItemsToLocalStorage() {
+            localStorage.setItem('inventoryItems', JSON.stringify(items));
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            notificationMessage.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            // Update icon based on type
+            const icon = notification.querySelector('i');
+            switch(type) {
+                case 'success':
+                    icon.className = 'fas fa-check-circle';
+                    break;
+                case 'error':
+                    icon.className = 'fas fa-exclamation-circle';
+                    break;
+                case 'warning':
+                    icon.className = 'fas fa-exclamation-triangle';
+                    break;
+                case 'info':
+                    icon.className = 'fas fa-info-circle';
+                    break;
+            }
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
